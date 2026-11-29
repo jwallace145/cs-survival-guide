@@ -1,6 +1,6 @@
 # Pull request checks: builds the Zensical site exactly as the deploy job in
 # release-please.yml does, without deploying, so a broken build is caught
-# before it reaches main; and asks the jaws CLI to validate
+# before it reaches main; and asks the hub to validate
 # jaws.yaml and plan the infrastructure against prod.
 name: Build Docs
 
@@ -36,12 +36,9 @@ jobs:
   plan:
     name: plan
     if: github.event.pull_request.head.repo.full_name == github.repository
-    uses: Jaws-Platform/jaws/.github/workflows/site-plan.yml@v0.81.0
-    with:
-      plan-role-arn: ${{ vars.AWS_PLAN_ROLE_ARN }}
-      app-client-id: ${{ vars.JAWS_APP_CLIENT_ID }} # comments come from the jaws-platform-comments app
+    uses: JWall-Engineering/platform/.github/workflows/site-plan.yml@live
     secrets:
-      app-private-key: ${{ secrets.JAWS_APP_PRIVATE_KEY }}
+      app-private-key: ${{ secrets.COMMENTS_APP_PRIVATE_KEY }}
     permissions:
       contents: read
       id-token: write # the plan role, through OIDC
