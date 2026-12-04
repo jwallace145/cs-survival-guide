@@ -116,7 +116,8 @@ table from the results shipped inside the installed library.
 
 ## Quality gates (all must pass in CI)
 
-On every PR, `Build Docs` runs exactly what the `deploy` job in `release-please.yml` runs on release:
+On every PR, `Build Docs` runs the following commands. The release build also checks the
+generated Reference index before uploading the site.
 
 ```bash
 pip install -r requirements.txt
@@ -130,21 +131,19 @@ GUIDE_BENCHMARKS_STRICT=1 scripts/zensical.sh build --clean
 to check rendering, cross-references and charts before asking for review. Run the gate locally and
 report its actual output before opening a PR.
 
-## Infrastructure (`jaws.yaml`)
+## Hosting and production publication
 
-The site is served from S3 + CloudFront. There is no Terraform in this repository: the one file
-`jaws.yaml` (project, repository, domain, the six required tags, the build output
-directory, preview settings) is read by the `jaws` CLI from
-`Jaws-Platform/jaws`, which renders the shared stack, plans it on every PR and
-applies and publishes on release. Production deploys only when Jimmy merges the Release Please PR.
+The site is served from S3 and CloudFront. PR plans and previews use the V1 hosting declaration
+in `jaws.yaml`. The release workflow sends the tagged build and the Guide's `project.hcl` to
+the hub publisher. It runs JAWS Core using the platform owner's configuration.
 
 - **Change infrastructure in the YAML file, nothing else here.** The CLI validates it and fails fast.
   Infrastructure behaviour lives upstream in `Jaws-Platform/jaws` (CLI, reusable
   workflows) and `jwallace145/terraform-aws-jwall-engineering` (modules); fix it there.
-- **Never apply or publish from a machine.** The reusable `deploy` workflow does it on release, as the
-  apply role in the `prod` environment; the CLI refuses other credentials.
-- **The reusable workflow refs are exact tags** (`@v0.8.0`) in the three workflow files. Dependabot
-  bumps them; bump all three together.
+- **Never apply or publish from a machine.** The hub's production publisher runs in the Guide's
+  `prod` environment on release and manual tag redeploys.
+- **Pin the production publisher to a reviewed hub commit.** Coordinate its SHA with the
+  platform owner's publisher role trust. Release Please, PR plans and PR previews use the hub's `live` ref.
 - **The plan and preview jobs declare no GitHub environment** and the deploy job runs in `prod`; the
   OIDC role trust depends on it.
 - **Owner-only steps** (AWS credentials, GitHub environments, repository variables, DNS changes) are

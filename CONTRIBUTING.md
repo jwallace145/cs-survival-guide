@@ -89,13 +89,13 @@ chore(deps): update Zensical
 3. Merging the release PR updates `version.txt`, `CHANGELOG.md`, and the
    footer version in `zensical.toml`, then creates the `vX.Y.Z` tag and the
    GitHub Release.
-4. The same workflow then deploys: it builds the tagged source and the
-   reusable `deploy` workflow applies the infrastructure, syncs the build to
-   S3 and invalidates CloudFront, so the Changelog page
-   and footer version update with the release merge. Merging to `main`
-   alone does not deploy; a page or a `Bump Kit` PR goes live with the next
-   release PR. **Run workflow** on `Release` redeploys the latest release (or
-   a given tag) without a new release.
+4. The workflow builds the tagged source and checks the generated Reference
+   section. It hands two same-run artifacts to the hub publisher. `site`
+   contains the build, and `project` contains `project.hcl` from the workflow
+   revision. This lets **Run workflow** on `Release` at `main` redeploy
+   older tags that predate the project declaration. The hub previews the
+   build against the live origin, checks the platform approval, publishes
+   the reviewed changes and verifies the public site.
 
 Before merging, a pull request can be reviewed as a live site: the
 `PR Preview` workflow comments a preview link
@@ -104,12 +104,10 @@ request.
 
 ## Infrastructure
 
-[`jaws.yaml`](jaws.yaml) describes the
-site's hosting; the `jaws` CLI from
-[jaws](https://github.com/Jaws-Platform/jaws)
-manages it. Changes to the file get a plan comment on the pull request and
-are applied by the deploy job on release. Use the `ci` scope
-(`feat(ci): ...`, `chore(ci): ...`) for infrastructure PRs. Nothing is applied
-locally.
+The existing PR plan and preview workflows use the hosting declaration in
+`jaws.yaml`. For production, `project.hcl` selects the built `site`
+directory. JWall Engineering manages the hosting and approves which files
+the production publisher can change. Coordinate changes to those files with
+the platform owner before releasing. [Hosting declaration](jaws.yaml) · [Project declaration](project.hcl)
 
 The current version's source of truth is `version.txt`.
