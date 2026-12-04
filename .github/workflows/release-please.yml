@@ -1,8 +1,8 @@
 # Merges to main accumulate in a Release Please PR; merging it creates a tag
 # and deploys it. `workflow_dispatch` re-deploys a tag (defaults to the latest
-# release). The build is this repo's; applying the infrastructure, publishing
-# prod/ and invalidating CloudFront are JWall Engineering's reusable
-# workflow, which runs as the apply role in the prod environment.
+# release). The Guide supplies the tagged build and project declaration.
+# JWall Engineering's publisher loads its platform configuration and uses
+# JAWS Core to publish to the existing production site.
 name: Release
 
 on:
@@ -131,11 +131,9 @@ jobs:
     name: deploy
     needs: [tag, build]
     if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' }}
-    uses: JWall-Engineering/platform/.github/workflows/site-deploy.yml@live
+    uses: JWall-Engineering/platform/.github/workflows/survival-guide-publish.yml@459a92269d62c9ea0f7ae62b868c6350e8c59742
     with:
-      artifact: site
       tag: ${{ needs.tag.outputs.tag }}
-      site-url: https://survival-guide.jwall.engineering/
     permissions:
       contents: read
-      id-token: write # the apply role, through OIDC
+      id-token: write # the Guide publisher role, through OIDC

@@ -44,14 +44,13 @@ CI runs the same two scripts, on pull requests (`Build Docs`) and on deploy.
 
 ## Hosting and deploys
 
-The site is served from S3 behind CloudFront. The infrastructure is described
-by [`jaws.yaml`](jaws.yaml) and managed
-by the `jaws` CLI from
-[jaws](https://github.com/Jaws-Platform/jaws);
-this repository holds no Terraform. Production deploys only when a Release
-Please release PR is merged: the workflow builds the tag and the reusable
-`deploy` workflow applies the infrastructure, syncs the build to the bucket and
-invalidates CloudFront. Nothing is applied or deployed from a laptop.
+Merging a Release Please PR creates a tag and builds the site, including the
+kit Reference section. **Run workflow** on the `Release` workflow at `main`
+can also rebuild a release tag. Both paths hand the tagged build and the
+Guide's project declaration to JWall Engineering's publisher. The hub supplies
+the approved platform configuration and uses JAWS Core to publish the reviewed
+files to the existing S3 and CloudFront site. The release summary records the
+result. [Project declaration](project.hcl) · [Release workflow](.github/workflows/release-please.yml)
 
 ## Previewing a pull request
 
@@ -129,9 +128,9 @@ editing `zensical.toml`: the generated config is assembled once at startup.
 2. The `Bump Kit` workflow validates the version, waits for it to appear on
    PyPI, and opens a `fix(deps): bump cs-survival-kit to X.Y.Z` PR that
    updates `kit-version.txt`. It never merges on its own.
-3. Merging that PR redeploys the site with the new Reference section and,
-   being a `fix`, adds a patch release to the Release Please PR.
-4. Merging the Release Please PR tags the new version of the guide.
+3. Merging that PR adds a patch release to the Release Please PR.
+4. Merging the Release Please PR tags the new Guide version and starts
+   publication of the site with its updated Reference section.
 
 `Bump Kit` can also be run manually from the Actions tab with a `version`
 input, to retry a missed release or pin back to an earlier one.
