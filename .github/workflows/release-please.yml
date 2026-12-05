@@ -131,7 +131,7 @@ jobs:
     name: deploy
     needs: [tag, build]
     if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' }}
-    uses: JWall-Engineering/platform/.github/workflows/survival-guide-publish.yml@8de647f39b6eaa3829d152ee70f0ef9ba6226caa
+    uses: JWall-Engineering/platform/.github/workflows/survival-guide-publish.yml@c7d2b31cbd5b403a854435ffa22a0b5207f4c6d3
     with:
       tag: ${{ needs.tag.outputs.tag }}
     permissions:
