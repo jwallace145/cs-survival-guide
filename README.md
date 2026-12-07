@@ -49,16 +49,13 @@ kit Reference section. **Run workflow** on the `Release` workflow at `main`
 can also rebuild a release tag. Both paths hand the tagged build and the
 Guide's project declaration to JWall Engineering's publisher. The hub supplies
 the approved platform configuration and uses JAWS Core to publish the reviewed
-files to the existing S3 and CloudFront site. The release summary records the
-result. [Project declaration](project.hcl) · [Release workflow](.github/workflows/release-please.yml)
+files to the managed S3 and CloudFront site at the Guide's existing hostname.
+The release summary records the result.
 
-## Previewing a pull request
+To verify the managed publisher and live site with the unchanged release
+baseline, run the Release workflow on main with tag v0.15.4 and check-only selected.
 
-Every pull request from a branch of this repository is built and published
-to `https://pr-<number>.preview.survival-guide.jwall.engineering/` by the
-`PR Preview` workflow, which leaves a comment on the pull request with the
-link. The preview is rebuilt on each push and removed when the pull request
-closes (and expires from the bucket after 14 days regardless).
+[Project declaration](project.hcl) · [Release workflow](.github/workflows/release-please.yml)
 
 ## Benchmark results
 

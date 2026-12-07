@@ -1,7 +1,5 @@
-# Pull request checks: builds the Zensical site exactly as the deploy job in
-# release-please.yml does, without deploying, so a broken build is caught
-# before it reaches main; and asks the hub to validate
-# jaws.yaml and plan the infrastructure against prod.
+# Build the same Zensical site as the release workflow and validate the
+# managed hosting declaration without deploying.
 name: Build Docs
 
 on:
@@ -20,6 +18,18 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate managed hosting and publishing declarations
+        shell: bash
+        run: |
+          archive=jaws-core-v0.18.0-linux-amd64.tar.gz
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/Jaws-Platform/core/releases/download/v0.18.0/$archive"
+          printf '%s  %s\n' fbae7740b35eddcced4e61d092de3fc558f12a00c096502719f3898d5c655b9d "$RUNNER_TEMP/$archive" |
+            sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" jaws
+          "$RUNNER_TEMP/jaws" core validate --platform .github/survival-guide-site-contract.hcl --project project.hcl
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
@@ -32,14 +42,3 @@ jobs:
         env:
           # A page naming a benchmark the pinned library lacks fails the build.
           GUIDE_BENCHMARKS_STRICT: "1"
-
-  plan:
-    name: plan
-    if: github.event.pull_request.head.repo.full_name == github.repository
-    uses: JWall-Engineering/platform/.github/workflows/site-plan.yml@live
-    secrets:
-      app-private-key: ${{ secrets.COMMENTS_APP_PRIVATE_KEY }}
-    permissions:
-      contents: read
-      id-token: write # the plan role, through OIDC
-      pull-requests: write # the sticky plan comment
