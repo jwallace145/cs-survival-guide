@@ -15,6 +15,10 @@ on:
         description: Release tag to deploy (defaults to the latest GitHub Release)
         required: false
         type: string
+      check-only:
+        description: Verify the unchanged v0.15.4 baseline without publishing.
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -59,6 +63,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           RELEASE_TAG: ${{ needs.release-please.outputs.tag }}
           INPUT_TAG: ${{ inputs.tag }}
+          CHECK_ONLY: ${{ inputs.check-only }}
         run: |
           if [ "$EVENT_NAME" = "push" ]; then
             tag="$RELEASE_TAG"
@@ -69,6 +74,10 @@ jobs:
           fi
           if [ -z "$tag" ]; then
             echo "::error::Could not determine a release tag to deploy"
+            exit 1
+          fi
+          if [[ $CHECK_ONLY == true && $tag != v0.15.4 ]]; then
+            echo "::error::Read-only verification requires the v0.15.4 baseline."
             exit 1
           fi
           git check-ref-format "refs/tags/$tag"
@@ -131,9 +140,11 @@ jobs:
     name: deploy
     needs: [tag, build]
     if: ${{ !cancelled() && needs.tag.result == 'success' && needs.build.result == 'success' }}
-    uses: JWall-Engineering/platform/.github/workflows/survival-guide-publish.yml@7fd00f0d951f2b391f18a185f0a0a812b7440351
+    uses: JWall-Engineering/platform/.github/workflows/survival-guide-publish.yml@66e138166bf1bee2b3e5c7faf11a1125bb4e18e3
     with:
       tag: ${{ needs.tag.outputs.tag }}
+      managed: true
+      check-only: ${{ inputs.check-only || false }}
     permissions:
       contents: read
       id-token: write # the Guide publisher role, through OIDC
