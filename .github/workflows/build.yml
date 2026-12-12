@@ -23,10 +23,10 @@ jobs:
       - name: Validate managed hosting and publishing declarations
         shell: bash
         run: |
-          archive=jaws-core-v0.18.0-linux-amd64.tar.gz
+          archive=jaws-core-v0.24.0-linux-amd64.tar.gz
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
-            "https://github.com/Jaws-Platform/core/releases/download/v0.18.0/$archive"
-          printf '%s  %s\n' fbae7740b35eddcced4e61d092de3fc558f12a00c096502719f3898d5c655b9d "$RUNNER_TEMP/$archive" |
+            "https://github.com/Jaws-Platform/core/releases/download/v0.24.0/$archive"
+          printf '%s  %s\n' 45634e9c3c9512ce750f12b6bd1e32cfcafa9b67957e541302799b1466609d57 "$RUNNER_TEMP/$archive" |
             sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" jaws
           "$RUNNER_TEMP/jaws" core validate --platform .github/survival-guide-site-contract.hcl --project project.hcl
