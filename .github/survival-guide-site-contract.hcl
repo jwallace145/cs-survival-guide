@@ -1,11 +1,16 @@
 # Non-production account and zone IDs for validating the Guide declaration.
-contract_version = "0.13.0"
+contract_version = "0.16.0"
 tooling_account  = "tooling"
 
+environment "tooling" { kind = "tooling" }
+environment "prod" {}
+
 account "tooling" {
+  environment    = environment.tooling
   aws_account_id = "111111111111"
 }
 account "jwall-production" {
+  environment    = environment.prod
   aws_account_id = "222222222222"
 }
 
@@ -33,26 +38,33 @@ site "survival-guide" {
     error_page     = "404.html"
   }
 }
-project "cs-survival-guide" {
-  repository   = "https://github.com/jwallace145/cs-survival-guide"
-  deployments  = { publish = { pipeline = "public-site" } }
-  site         = "survival-guide"
-  environments = { prod = "jwall-production" }
+application "publishing" {
+  region                 = "us-east-1"
+  supported_environments = [environment.prod]
+  environments           = [account.jwall-production]
+  projects = {
+    cs-survival-guide = {
+      environments = [environment.prod]
+      repository   = "https://github.com/jwallace145/cs-survival-guide"
+      deployments  = { publish = { pipeline = "public-site" } }
+      site         = "survival-guide"
 
-  infrastructure_grants = {
-    "s3-bucket" = {
-      dependencies         = { "public-static-site" = ["site-bucket"] }
-      environments         = ["prod"]
-      max_per_project      = 1
-      allowed_names        = ["web"]
-      approval_required_in = ["prod"]
-    }
-    "static-site" = {
-      infrastructure       = ["public-static-site"]
-      environments         = ["prod"]
-      max_per_project      = 1
-      allowed_names        = ["web"]
-      approval_required_in = ["prod"]
+      infrastructure_grants = {
+        "s3-bucket" = {
+          dependencies         = { "public-static-site" = ["site-bucket"] }
+          environments         = [environment.prod]
+          max_per_project      = 1
+          allowed_names        = ["web"]
+          approval_required_in = [environment.prod]
+        }
+        "static-site" = {
+          infrastructure       = ["public-static-site"]
+          environments         = [environment.prod]
+          max_per_project      = 1
+          allowed_names        = ["web"]
+          approval_required_in = [environment.prod]
+        }
+      }
     }
   }
 }
