@@ -83,19 +83,16 @@ jobs:
           git check-ref-format "refs/tags/$tag"
           echo "Deploying $tag"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      # A redeployed tag can predate project.hcl. Use the declaration paired
-      # with this release workflow, and keep it outside the public site.
-      - name: Read the project declaration at the workflow revision
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh api -H 'Accept: application/vnd.github.raw+json' \
-            "repos/$GH_REPO/contents/project.hcl?ref=$GITHUB_SHA" > "$RUNNER_TEMP/project.hcl"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Stage the project declaration from the workflow revision
+        run: bash .jaws/stage-project.sh "$RUNNER_TEMP/declaration"
       - uses: actions/upload-artifact@v4
         with:
           name: project
-          path: ${{ runner.temp }}/project.hcl
+          path: ${{ runner.temp }}/declaration/project.hcl
           if-no-files-found: error
           retention-days: 1
 
@@ -129,6 +126,10 @@ jobs:
             echo "::error::The tagged build is missing the generated kit reference."
             exit 1
           fi
+      - name: Reject publisher configuration and links in the site
+        run: |
+          unsafe=$(find site \( -iname .jaws -o -iname project.hcl -o -iname jaws.hcl -o -type l \) -print -quit)
+          test -z "$unsafe"
       - uses: actions/upload-artifact@v4
         with:
           name: site
