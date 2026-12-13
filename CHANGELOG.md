@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.5](https://github.com/jwallace145/cs-survival-guide/compare/v0.15.4...v0.15.5) (2026-12-13)
+
+
+### Miscellaneous
+
+* **site:** align the contract and managed publisher pins ([74fea61](https://github.com/jwallace145/cs-survival-guide/commit/74fea6166ae814aa21955b2524a791d2678dae74))
+* **site:** stage the guide publisher declaration from .jaws ([261134d](https://github.com/jwallace145/cs-survival-guide/commit/261134d9d4c2e1e541d3dc970037448fa7d908dc))
+
 ## [0.15.4](https://github.com/jwallace145/cs-survival-guide/compare/v0.15.3...v0.15.4) (2026-11-27)
 
 
