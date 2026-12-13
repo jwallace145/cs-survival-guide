@@ -126,28 +126,21 @@ python -m unittest discover -s tests
 GUIDE_BENCHMARKS_STRICT=1 scripts/zensical.sh build --clean
 ```
 
-`Conventional Commits` validates the PR title. `PR Preview` publishes the built site to
-`https://pr-<number>.preview.survival-guide.jwall.engineering/` and comments the link; use it
-to check rendering, cross-references and charts before asking for review. Run the gate locally and
+`Conventional Commits` validates the PR title. Run the gate locally and
 report its actual output before opening a PR.
 
 ## Hosting and production publication
 
-The site is served from S3 and CloudFront. PR plans and previews use the V1 hosting declaration
-in `jaws.yaml`. The release workflow sends the tagged build and the Guide's `project.hcl` to
-the hub publisher. It runs JAWS Core using the platform owner's configuration.
-
-- **Change infrastructure in the YAML file, nothing else here.** The CLI validates it and fails fast.
-  Infrastructure behaviour lives upstream in `Jaws-Platform/jaws` (CLI, reusable
-  workflows) and `jwallace145/terraform-aws-jwall-engineering` (modules); fix it there.
-- **Never apply or publish from a machine.** The hub's production publisher runs in the Guide's
-  `prod` environment on release and manual tag redeploys.
-- **Pin the production publisher to a reviewed hub commit.** Coordinate its SHA with the
-  platform owner's publisher role trust. Release Please, PR plans and PR previews use the hub's `live` ref.
-- **The plan and preview jobs declare no GitHub environment** and the deploy job runs in `prod`; the
-  OIDC role trust depends on it.
-- **Owner-only steps** (AWS credentials, GitHub environments, repository variables, DNS changes) are
-  listed in the PR description, never attempted.
+- The [Core declaration](.jaws/project.hcl) requests the managed site and
+  selects the build directory. PR validation uses a non-production fixture.
+- **Never apply or publish from a machine.** The pinned hub publisher
+  runs in `prod` on release and manual tag redeploys. Preserve the
+  generated Reference check and [artifact boundary](.jaws/README.md).
+- Pin production publishing to a reviewed hub commit and coordinate changes
+  with the platform owner's role trust. Keep PR checks out of production
+  environments. Release Please uses the hub's `live` ref.
+- List owner-only steps (credentials, environments, variables, DNS changes) in the PR
+  description. Never attempt them.
 
 ## The library
 

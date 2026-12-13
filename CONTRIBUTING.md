@@ -91,23 +91,17 @@ chore(deps): update Zensical
    GitHub Release.
 4. The workflow builds the tagged source and checks the generated Reference
    section. It hands two same-run artifacts to the hub publisher. `site`
-   contains the build, and `project` contains `project.hcl` from the workflow
-   revision. This lets **Run workflow** on `Release` at `main` redeploy
+   contains the build, and `project` contains one flat `project.hcl` from
+   the workflow revision. This lets **Run workflow** on `Release` at `main` redeploy
    older tags that predate the project declaration. The hub previews the
    build against the live origin, checks the platform approval, publishes
    the reviewed changes and verifies the public site.
 
-Before merging, a pull request can be reviewed as a live site: the
-`PR Preview` workflow comments a preview link
-(`https://pr-<n>.preview.survival-guide.jwall.engineering/`) on each pull
-request.
-
 ## Infrastructure
 
-The existing PR plan and preview workflows use the hosting declaration in
-`jaws.yaml`. For production, `project.hcl` selects the built `site`
-directory. JWall Engineering manages the hosting and approves which files
-the production publisher can change. Coordinate changes to those files with
-the platform owner before releasing. [Hosting declaration](jaws.yaml) · [Project declaration](project.hcl)
+[.jaws/project.hcl](.jaws/project.hcl) requests the managed website and
+selects the built `site` directory. PRs validate the declaration against
+a non-production fixture. The platform owner approves the destination
+and publishing scope. See the [publishing guide](.jaws/README.md).
 
 The current version's source of truth is `version.txt`.

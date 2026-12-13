@@ -29,5 +29,10 @@ crash.*.log
 
 # jaws run artifacts (plan text, comments, debug log)
 .jaws-tool/
-.jaws/
+/.jaws/*
+!/.jaws/project.hcl
+!/.jaws/README.md
+!/.jaws/stage-project.sh
+!/.jaws/test-project.sh
+!/.jaws/fixtures/
 .jaws-dist/

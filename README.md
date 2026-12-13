@@ -55,7 +55,7 @@ The release summary records the result.
 To verify the managed publisher and live site with the unchanged release
 baseline, run the Release workflow on main with tag v0.15.4 and check-only selected.
 
-[Project declaration](project.hcl) · [Release workflow](.github/workflows/release-please.yml)
+[Project declaration](.jaws/project.hcl) · [Publishing guide](.jaws/README.md) · [Release workflow](.github/workflows/release-please.yml)
 
 ## Benchmark results
 
